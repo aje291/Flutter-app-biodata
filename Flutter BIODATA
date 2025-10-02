@@ -1,0 +1,200 @@
+# Flutter-app-biodata
+
+import 'package:flutter/material.dart';
+
+void main() => runApp(BiodataApp());
+
+class BiodataApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Biodata',
+      theme: ThemeData(
+        primarySwatch: Colors.indigo,
+      ),
+      home: BiodataPage(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class BiodataPage extends StatefulWidget {
+  @override
+  _BiodataPageState createState() => _BiodataPageState();
+}
+
+class _BiodataPageState extends State<BiodataPage> {
+  String name = 'Nama Lengkap';
+  String nim = '123456789';
+  String prodi = 'Informatika';
+  String email = 'email@contoh.com';
+  String phone = '+62 812-3456-7890';
+  String about = 'Tuliskan sedikit tentang diri Anda di sini.';
+
+  final _formKey = GlobalKey<FormState>();
+  final Map<String, TextEditingController> _controllers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers['name'] = TextEditingController(text: name);
+    _controllers['nim'] = TextEditingController(text: nim);
+    _controllers['prodi'] = TextEditingController(text: prodi);
+    _controllers['email'] = TextEditingController(text: email);
+    _controllers['phone'] = TextEditingController(text: phone);
+    _controllers['about'] = TextEditingController(text: about);
+  }
+
+  @override
+  void dispose() {
+    _controllers.forEach((_, c) => c.dispose());
+    super.dispose();
+  }
+
+  void _openEditDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Edit Biodata"),
+          content: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTextField('name', 'Nama Lengkap'),
+                  _buildTextField('nim', 'NIM'),
+                  _buildTextField('prodi', 'Prodi'),
+                  _buildTextField('email', 'Email', keyboard: TextInputType.emailAddress),
+                  _buildTextField('phone', 'No. Telepon', keyboard: TextInputType.phone),
+                  _buildTextField('about', 'Tentang (ringkas)', maxLines: 3),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              child: Text("Batal"),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            ElevatedButton(
+              child: Text("Simpan"),
+              onPressed: () {
+                if (_formKey.currentState?.validate() ?? false) {
+                  setState(() {
+                    name = _controllers['name']!.text;
+                    nim = _controllers['nim']!.text;
+                    prodi = _controllers['prodi']!.text;
+                    email = _controllers['email']!.text;
+                    phone = _controllers['phone']!.text;
+                    about = _controllers['about']!.text;
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTextField(String key, String label,
+      {TextInputType keyboard = TextInputType.text, int maxLines = 1}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: TextFormField(
+        controller: _controllers[key],
+        keyboardType: keyboard,
+        maxLines: maxLines,
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(),
+        ),
+        validator: (v) {
+          if (v == null || v.trim().isEmpty) return 'Field tidak boleh kosong';
+          return null;
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyleTitle = TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
+    final textStyleSub = TextStyle(fontSize: 14, color: Colors.grey[700]);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Biodata'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.edit),
+            onPressed: _openEditDialog,
+            tooltip: 'Edit Biodata',
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 48,
+                      backgroundImage: AssetImage('assets/images/profile.jpg'),
+                      // Jika pakai network, ganti dengan NetworkImage('https://...')
+                    ),
+                    SizedBox(height: 12),
+                    Text(name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 6),
+                    Text(prodi, style: TextStyle(color: Colors.grey[700])),
+                    SizedBox(height: 12),
+                    Divider(),
+                    ListTile(
+                      leading: Icon(Icons.badge),
+                      title: Text('NIM', style: textStyleTitle),
+                      subtitle: Text(nim, style: textStyleSub),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.email),
+                      title: Text('Email', style: textStyleTitle),
+                      subtitle: Text(email, style: textStyleSub),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.phone),
+                      title: Text('Telepon', style: textStyleTitle),
+                      subtitle: Text(phone, style: textStyleSub),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.info_outline),
+                      title: Text('Tentang', style: textStyleTitle),
+                      subtitle: Text(about, style: textStyleSub),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 18),
+            Text(
+              'Tekan tombol edit (ikon pensil) untuk mengubah biodata.',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openEditDialog,
+        label: Text('Edit'),
+        icon: Icon(Icons.edit),
+      ),
+    );
+  }
+}
